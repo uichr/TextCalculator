@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>メモ電卓</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Consolas"', '"Courier New"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* プレーンテキストのメモ帳らしい見た目を保つためのスタイル */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #111827;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #memo-editor {
+      min-height: 100%;
+      width: 100%;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      tab-size: 4;
+      caret-color: #111827;
+    }
+
+    /* 空のときの薄いプレースホルダー表示 */
+    #memo-editor:empty::before {
+      content: attr(data-placeholder);
+      color: #9ca3af;
+      pointer-events: none;
+    }
+
+    /* ガイドモーダルやポップアップ案内用の控えめなスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e5e7eb;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d1d5db;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Inter", "Noto Sans JP", system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:"JetBrains Mono", "Consolas", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.bottom-2\.5{bottom:0.625rem}.left-1\/2{left:50%}.right-3{right:0.75rem}.top-3{top:0.75rem}.z-10{z-index:10}.z-30{z-index:30}.z-40{z-index:40}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mt-1\.5{margin-top:0.375rem}.mt-4{margin-top:1rem}.flex{display:flex}.hidden{display:none}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-\[92vw\]{max-width:92vw}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-text{-webkit-user-select:text;user-select:text}.list-disc{list-style-type:disc}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-x-hidden{overflow-x:hidden}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246 / var(--tw-border-opacity, 1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.bg-black\/25{background-color:rgb(0 0 0 / 0.25)}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-100\/95{background-color:rgb(243 244 246 / 0.95)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pl-4{padding-left:1rem}.pt-2{padding-top:0.5rem}.font-mono{font-family:"JetBrains Mono", "Consolas", "Courier New", monospace}.font-sans{font-family:"Inter", "Noto Sans JP", system-ui, sans-serif}.text-\[11px\]{font-size:11px}.text-\[15px\]{font-size:15px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.leading-\[1\.6\]{line-height:1.6}.leading-relaxed{line-height:1.625}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.opacity-45{opacity:0.45}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.focus-within\:opacity-100:focus-within{opacity:1}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-200:hover{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.hover\:text-gray-900:hover{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.active\:bg-gray-200:active{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:px-7{padding-left:1.75rem;padding-right:1.75rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Inter", "Noto Sans JP", system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:"JetBrains Mono", "Consolas", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.bottom-2\.5{bottom:0.625rem}.left-1\/2{left:50%}.right-3{right:0.75rem}.top-3{top:0.75rem}.z-10{z-index:10}.z-30{z-index:30}.z-40{z-index:40}.mb-1{margin-bottom:0.25rem}.mb-3{margin-bottom:0.75rem}.mt-1\.5{margin-top:0.375rem}.mt-4{margin-top:1rem}.flex{display:flex}.hidden{display:none}.min-h-screen{min-height:100vh}.w-full{width:100%}.max-w-\[92vw\]{max-width:92vw}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.select-text{-webkit-user-select:text;user-select:text}.list-disc{list-style-type:disc}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-x-hidden{overflow-x:hidden}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246 / var(--tw-border-opacity, 1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.bg-black\/25{background-color:rgb(0 0 0 / 0.25)}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-100\/95{background-color:rgb(243 244 246 / 0.95)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pl-4{padding-left:1rem}.pt-2{padding-top:0.5rem}.font-mono{font-family:"JetBrains Mono", "Consolas", "Courier New", monospace}.font-sans{font-family:"Inter", "Noto Sans JP", system-ui, sans-serif}.text-\[11px\]{font-size:11px}.text-\[15px\]{font-size:15px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.leading-\[1\.6\]{line-height:1.6}.leading-relaxed{line-height:1.625}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.opacity-45{opacity:0.45}.opacity-60{opacity:0.6}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.focus-within\:opacity-100:focus-within{opacity:1}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-200:hover{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.hover\:text-gray-900:hover{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.hover\:opacity-100:hover{opacity:1}.active\:bg-gray-200:active{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:px-7{padding-left:1.75rem;padding-right:1.75rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}}</style></head>
+<body class="bg-white text-gray-900 select-text overflow-x-hidden">
+  <!-- 画面全体を覆うツールバーレスのメモ領域 -->
+  <main class="relative min-h-screen w-full flex flex-col bg-white">
+    <!-- メモ編集エリア（プレーンテキストとして扱う） -->
+    <div id="memo-editor" contenteditable="true" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="メモ電卓エディタ" data-placeholder="" class="flex-1 w-full px-5 py-4 sm:px-7 sm:py-6 font-mono text-[15px] leading-[1.6] text-gray-900 bg-white"><br></div>
+
+    <!-- 控えめな通知トースト -->
+    <div id="status-toast" role="status" aria-live="polite" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92vw] px-3.5 py-2 text-xs font-sans text-gray-700 bg-gray-100/95 border border-gray-200 rounded-lg shadow-sm backdrop-blur-xs"></div>
+  </main>
+
+  <script>
+    /**
+     * メモ電卓アプリケーション
+     * - プレーンテキストとして編集・コピペが可能
+     * - Enterキー押下時に「計算式（演算子や括弧を含む式）」を評価して次行に結果を出力
+     * - すでに計算結果が表示された行（単なる数値のみの行）でEnterを押した場合は、再計算せずに改行して新規入力行へ進む
+     * - 計算結果の行に "-3" や "*2" などを書き足してEnterを押した場合は、続けて計算して次行に結果を出力
+     * - 小窓ポップアップ起動の試行とブラウザ制限の案内を表示
+     */
+    (function () {
+      'use strict';
+
+      const editor = document.getElementById('memo-editor');
+      const statusToast = document.getElementById('status-toast');
+
+      let toastTimer = null;
+
+      /**
+       * 控えめな通知メッセージを数秒表示する
+       * @param {string} message
+       */
+      function showToast(message) {
+        if (!statusToast) return;
+        statusToast.textContent = message;
+        statusToast.classList.remove('hidden');
+
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(() => {
+          statusToast.classList.add('hidden');
+        }, 4200);
+      }
+
+      /**
+       * 全角の数字・演算子・括弧・小数点などを半角に正規化する
+       * @param {string} input
+       * @returns {string}
+       */
+      function normalizeFullWidth(input) {
+        if (!input) return '';
+
+        const map = {
+          '０': '0', '１': '1', '２': '2', '３': '3', '４': '4',
+          '５': '5', '６': '6', '７': '7', '８': '8', '９': '9',
+          '＋': '+', '－': '-', '−': '-', 'ー': '-', '―': '-', '‐': '-',
+          '＊': '*', '×': '*', '✕': '*', '∙': '*', '・': '*',
+          '／': '/', '÷': '/',
+          '＾': '^',
+          '（': '(', '）': ')',
+          '．': '.', '。': '.',
+          '　': ' ',
+        };
+
+        return input.replace(/[０-９＋－−ー―‐＊×✕∙・／÷＾（）．。　]/g, (ch) => map[ch] || ch);
+      }
+
+      /**
+       * 文字列が「新しい計算式」として評価すべき表現かどうかを判定する。
+       * すでに計算結果として出力された単なる数値（例: "3", "0", "50", "-12.5"）の行で
+       * Enterを押したときは再計算せず改行するために使用する。
+       * 結果行に "-3" や "*2" を追記して "3-3" や "50*2" になった場合は演算子が含まれるため評価対象となる。
+       * @param {string} rawText
+       * @returns {boolean}
+       */
+      function isCalculableExpression(rawText) {
+        const normalized = normalizeFullWidth(rawText).trim();
+        if (!normalized) return false;
+
+        // 演算子（+ - * / ^ **）または括弧（( )）のいずれかを含んでいるかをチェック
+        // 単なる数値（符号付き数値も含む）のみの場合は false を返す
+        return /[+\-*/^()]/.test(normalized);
+      }
+
+      /**
+       * 安全な再帰下降パーサによる数式評価器（evalは一切使用しない）
+       * 文法:
+       *   Expression := Term ( ('+' | '-') Term )*
+       *   Term       := Power ( ('*' | '/') Power )*
+       *   Power      := Unary ( ('^' | '**') Power )?   ※右結合 (例: 2^3^2 = 2^(3^2) = 512)
+       *   Unary      := ('+' | '-') Unary | Primary
+       *   Primary    := NUMBER | '(' Expression ')'
+       */
+      class SafeMathParser {
+        constructor(rawText) {
+          this.tokens = this.tokenize(rawText);
+          this.pos = 0;
+        }
+
+        /**
+         * 入力文字列をトークン配列に変換する
+         * @param {string} rawText
+         * @returns {Array<{type: string, value: string}>}
+         */
+        tokenize(rawText) {
+          const normalized = normalizeFullWidth(rawText).trim();
+          const tokens = [];
+          let i = 0;
+
+          while (i < normalized.length) {
+            const ch = normalized[i];
+
+            // 空白文字をスキップ
+            if (/\s/.test(ch)) {
+              i += 1;
+              continue;
+            }
+
+            // 数値（整数・小数）の読み取り
+            if (/[0-9.]/.test(ch)) {
+              let numStr = '';
+              let dotCount = 0;
+
+              while (i < normalized.length && /[0-9.]/.test(normalized[i])) {
+                if (normalized[i] === '.') {
+                  dotCount += 1;
+                  if (dotCount > 1) {
+                    throw new Error('不正な小数点です');
+                  }
+                }
+                numStr += normalized[i];
+                i += 1;
+              }
+
+              if (numStr === '.' || Number.isNaN(Number(numStr))) {
+                throw new Error('不正な数値です');
+              }
+
+              tokens.push({ type: 'NUMBER', value: numStr });
+              continue;
+            }
+
+            // べき乗演算子 "**"
+            if (ch === '*' && normalized[i + 1] === '*') {
+              tokens.push({ type: 'OP', value: '^' });
+              i += 2;
+              continue;
+            }
+
+            // 単一文字の演算子・括弧
+            if (['+', '-', '*', '/', '^', '(', ')'].includes(ch)) {
+              tokens.push({ type: 'OP', value: ch });
+              i += 1;
+              continue;
+            }
+
+            // 計算式以外の文字が含まれている場合は数式として扱わない
+            throw new Error(`未対応の文字です: ${ch}`);
+          }
+
+          return tokens;
+        }
+
+        /**
+         * 現在のトークンを返す
+         * @returns {{type: string, value: string}|null}
+         */
+        peek() {
+          return this.pos < this.tokens.length ? this.tokens[this.pos] : null;
+        }
+
+        /**
+         * 現在のトークンを消費して返す
+         * @returns {{type: string, value: string}|null}
+         */
+        consume() {
+          const token = this.peek();
+          if (token) {
+            this.pos += 1;
+          }
+          return token;
+        }
+
+        /**
+         * 全体をパースし、余分なトークンが残っていないことを確認して数値を返す
+         * @returns {number}
+         */
+        parse() {
+          if (this.tokens.length === 0) {
+            throw new Error('空の式です');
+          }
+          const value = this.parseExpression();
+          if (this.pos < this.tokens.length) {
+            throw new Error('予期しないトークンが残っています');
+          }
+          if (typeof value !== 'number' || !Number.isFinite(value)) {
+            throw new Error('計算結果が有限数ではありません');
+          }
+          return value;
+        }
+
+        /**
+         * Expression := Term ( ('+' | '-') Term )*
+         * @returns {number}
+         */
+        parseExpression() {
+          let left = this.parseTerm();
+
+          while (true) {
+            const next = this.peek();
+            if (next && next.type === 'OP' && (next.value === '+' || next.value === '-')) {
+              this.consume();
+              const right = this.parseTerm();
+              left = next.value === '+' ? left + right : left - right;
+            } else {
+              break;
+            }
+          }
+
+          return left;
+        }
+
+        /**
+         * Term := Power ( ('*' | '/') Power )*
+         * @returns {number}
+         */
+        parseTerm() {
+          let left = this.parsePower();
+
+          while (true) {
+            const next = this.peek();
+            if (next && next.type === 'OP' && (next.value === '*' || next.value === '/')) {
+              this.consume();
+              const right = this.parsePower();
+              if (next.value === '/') {
+                if (right === 0) {
+                  throw new Error('0による除算です');
+                }
+                left = left / right;
+              } else {
+                left = left * right;
+              }
+            } else {
+              break;
+            }
+          }
+
+          return left;
+        }
+
+        /**
+         * Power := Unary ( '^' Power )?
+         * @returns {number}
+         */
+        parsePower() {
+          const base = this.parseUnary();
+          const next = this.peek();
+
+          if (next && next.type === 'OP' && next.value === '^') {
+            this.consume();
+            const exponent = this.parsePower();
+            return Math.pow(base, exponent);
+          }
+
+          return base;
+        }
+
+        /**
+         * Unary := ('+' | '-') Unary | Primary
+         * @returns {number}
+         */
+        parseUnary() {
+          const next = this.peek();
+          if (next && next.type === 'OP' && (next.value === '+' || next.value === '-')) {
+            this.consume();
+            const operand = this.parseUnary();
+            return next.value === '-' ? -operand : operand;
+          }
+          return this.parsePrimary();
+        }
+
+        /**
+         * Primary := NUMBER | '(' Expression ')'
+         * @returns {number}
+         */
+        parsePrimary() {
+          const token = this.peek();
+          if (!token) {
+            throw new Error('式が途中で終わっています');
+          }
+
+          if (token.type === 'NUMBER') {
+            this.consume();
+            return Number(token.value);
+          }
+
+          if (token.type === 'OP' && token.value === '(') {
+            this.consume();
+            const exprValue = this.parseExpression();
+            const closing = this.consume();
+            if (!closing || closing.type !== 'OP' || closing.value !== ')') {
+              throw new Error('括弧が閉じられていません');
+            }
+            return exprValue;
+          }
+
+          throw new Error(`予期しないトークンです: ${token.value}`);
+        }
+      }
+
+      /**
+       * 浮動小数点誤差を丸めて読みやすい数値文字列に整形する
+       * @param {number} num
+       * @returns {string}
+       */
+      function formatNumber(num) {
+        const normalizedZero = Object.is(num, -0) ? 0 : num;
+        const rounded = Number(normalizedZero.toPrecision(12));
+        return String(rounded);
+      }
+
+      /**
+       * 行テキストが「評価すべき数式」かどうかを判定し、結果文字列を返す。
+       * すでに計算結果である単なる数値行や、数式ではない行の場合は null を返す。
+       * @param {string} lineText
+       * @returns {string|null}
+       */
+      function evaluateLine(lineText) {
+        try {
+          if (!lineText || !lineText.trim()) {
+            return null;
+          }
+          // すでに計算結果として表示されている単なる数値行では再計算しない
+          if (!isCalculableExpression(lineText)) {
+            return null;
+          }
+          const parser = new SafeMathParser(lineText);
+          const result = parser.parse();
+          return formatNumber(result);
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      /**
+       * contenteditable 要素内のプレーンテキストと、キャレット位置（文字オフセット）を取得する。
+       * ブラウザごとの <div> / <br> / テキストノードの差異を吸収して '\n' 基準のオフセットを返す。
+       * @param {HTMLElement} root
+       * @returns {{ text: string, caretOffset: number }}
+       */
+      function getPlainTextAndCaret(root) {
+        const selection = window.getSelection();
+        let targetRange = null;
+
+        if (selection && selection.rangeCount > 0) {
+          const range = selection.getRangeAt(0);
+          if (root.contains(range.startContainer)) {
+            targetRange = range.cloneRange();
+            targetRange.collapse(true);
+          }
+        }
+
+        let text = '';
+        let caretOffset = 0;
+        let caretFound = false;
+
+        /**
+         * 選択範囲の開始位置が現在のノード・オフセットに到達したかチェックして記録する
+         */
+        function checkCaret(node, offsetInNode) {
+          if (caretFound || !targetRange) return;
+          if (node === targetRange.startContainer && offsetInNode === targetRange.startOffset) {
+            caretOffset = text.length;
+            caretFound = true;
+          }
+        }
+
+        /**
+         * DOMノードを再帰走査してプレーンテキストを組み立てる
+         * @param {Node} node
+         * @param {boolean} isTopLevelChild
+         */
+        function walk(node, isTopLevelChild) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const val = node.nodeValue || '';
+            if (targetRange && node === targetRange.startContainer && !caretFound) {
+              const clampedOffset = Math.min(targetRange.startOffset, val.length);
+              caretOffset = text.length + clampedOffset;
+              caretFound = true;
+            }
+            // 改行コードの正規化
+            text += val.replace(/\r\n?/g, '\n');
+            return;
+          }
+
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            const tag = node.tagName;
+
+            if (tag === 'BR') {
+              checkCaret(node.parentNode, Array.prototype.indexOf.call(node.parentNode.childNodes, node));
+              text += '\n';
+              return;
+            }
+
+            // ブロック要素（DIV, Pなど）がトップレベル要素の2個目以降にある場合は前に改行を入れる
+            const isBlock = tag === 'DIV' || tag === 'P';
+            if (isBlock && !isTopLevelChild && text.length > 0 && !text.endsWith('\n')) {
+              text += '\n';
+            }
+
+            // 要素の開始位置にキャレットがある場合
+            checkCaret(node, 0);
+
+            const children = node.childNodes;
+            for (let i = 0; i < children.length; i += 1) {
+              checkCaret(node, i);
+              walk(children[i], false);
+            }
+
+            checkCaret(node, children.length);
+          }
+        }
+
+        const topChildren = root.childNodes;
+        for (let i = 0; i < topChildren.length; i += 1) {
+          checkCaret(root, i);
+          walk(topChildren[i], i === 0);
+        }
+        checkCaret(root, topChildren.length);
+
+        if (!caretFound) {
+          caretOffset = text.length;
+        }
+
+        return { text, caretOffset };
+      }
+
+      /**
+       * プレーンテキストを安全にエディタへ反映し、指定した文字オフセットへキャレットを移動する。
+       * @param {HTMLElement} root
+       * @param {string} plainText
+       * @param {number} caretOffset
+       */
+      function setPlainTextAndCaret(root, plainText, caretOffset) {
+        const normalized = plainText.replace(/\r\n?/g, '\n');
+        root.textContent = normalized;
+
+        // 末尾に改行があるとき、ブラウザで末尾行へキャレットを置きやすくするための調整
+        if (normalized.endsWith('\n')) {
+          const trailingBr = document.createElement('br');
+          root.appendChild(trailingBr);
+        }
+
+        const clamped = Math.max(0, Math.min(caretOffset, normalized.length));
+        const selection = window.getSelection();
+        if (!selection) {
+          updateStatusBar();
+          return;
+        }
+
+        const range = document.createRange();
+        let remaining = clamped;
+        let placed = false;
+
+        /**
+         * 文字オフセットに対応するテキストノード位置を探す
+         * @param {Node} node
+         */
+        function findPosition(node) {
+          if (placed) return;
+
+          if (node.nodeType === Node.TEXT_NODE) {
+            const len = (node.nodeValue || '').length;
+            if (remaining <= len) {
+              range.setStart(node, remaining);
+              range.collapse(true);
+              placed = true;
+            } else {
+              remaining -= len;
+            }
+            return;
+          }
+
+          for (let i = 0; i < node.childNodes.length; i += 1) {
+            findPosition(node.childNodes[i]);
+            if (placed) return;
+          }
+        }
+
+        findPosition(root);
+
+        if (!placed) {
+          range.selectNodeContents(root);
+          range.collapse(false);
+        }
+
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+
+      /**
+       * Enterキー押下時の処理：
+       * 1. 数式を含む行（例: "1+2", "(25+5^2)", 結果行に "-3" を足した "3-3"）の場合：
+       *    現在行を評価し、次行に計算結果を挿入して、続けて計算しやすいよう結果末尾へキャレットを置く。
+       * 2. すでに計算結果となっている数値のみの行（例: "3", "0", "50"）や通常のメモ行の場合：
+       *    再計算せず通常の改行（\n）を挿入し、次の新しい行でそのまま計算式を入力できる状態にする。
+       * @param {KeyboardEvent} event
+       */
+      function handleEnterKey(event) {
+        // 日本語入力（IME）の変換確定Enterはそのまま変換確定させる
+        if (event.isComposing || event.keyCode === 229) {
+          return;
+        }
+
+        event.preventDefault();
+
+        const { text, caretOffset } = getPlainTextAndCaret(editor);
+
+        // キャレット位置が含まれる行の開始・終了インデックスを特定
+        const lineStart = text.lastIndexOf('\n', caretOffset - 1) + 1;
+        const nextNewlineIdx = text.indexOf('\n', caretOffset);
+        const lineEnd = nextNewlineIdx === -1 ? text.length : nextNewlineIdx;
+
+        const currentLineText = text.slice(lineStart, lineEnd);
+        const beforeLine = text.slice(0, lineStart);
+        const afterLine = text.slice(lineEnd); // '\n...' または ''
+
+        const calcResult = evaluateLine(currentLineText);
+
+        if (calcResult !== null) {
+          // 数式を評価して次行に計算結果を挿入
+          const insertedBlock = `${currentLineText}\n${calcResult}`;
+          const newText = `${beforeLine}${insertedBlock}${afterLine}`;
+          const newCaretOffset = beforeLine.length + insertedBlock.length;
+
+          setPlainTextAndCaret(editor, newText, newCaretOffset);
+        } else {
+          // すでに計算結果の行（単なる数値行）や数式ではない行では、そのまま改行して新しい入力行へ進む
+          const newText = `${text.slice(0, caretOffset)}\n${text.slice(caretOffset)}`;
+          setPlainTextAndCaret(editor, newText, caretOffset + 1);
+        }
+      }
+
+      /**
+       * ペースト時に装飾（HTML/スタイル）を剥がしてプレーンテキストとして挿入する
+       * @param {ClipboardEvent} event
+       */
+      function handlePaste(event) {
+        const clipboardData = event.clipboardData || window.clipboardData;
+        if (!clipboardData) return;
+
+        const pastedPlain = clipboardData.getData('text/plain');
+        if (typeof pastedPlain !== 'string') return;
+
+        event.preventDefault();
+
+        const { text, caretOffset } = getPlainTextAndCaret(editor);
+        const selection = window.getSelection();
+
+        let selStart = caretOffset;
+        let selEnd = caretOffset;
+
+        if (selection && selection.rangeCount > 0) {
+          const range = selection.getRangeAt(0);
+          if (editor.contains(range.startContainer) && editor.contains(range.endContainer)) {
+            const startProbe = document.createRange();
+            startProbe.selectNodeContents(editor);
+            startProbe.setEnd(range.startContainer, range.startOffset);
+            selStart = startProbe.toString().replace(/\r\n?/g, '\n').length;
+
+            const endProbe = document.createRange();
+            endProbe.selectNodeContents(editor);
+            endProbe.setEnd(range.endContainer, range.endOffset);
+            selEnd = endProbe.toString().replace(/\r\n?/g, '\n').length;
+          }
+        }
+
+        const normalizedPaste = pastedPlain.replace(/\r\n?/g, '\n');
+        const nextText = text.slice(0, selStart) + normalizedPaste + text.slice(selEnd);
+        const nextCaret = selStart + normalizedPaste.length;
+
+        setPlainTextAndCaret(editor, nextText, nextCaret);
+      }
+
+      // キーボードイベント（Enterで計算・改行）
+      editor.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          handleEnterKey(event);
+        }
+      });
+
+      // プレーンテキストとしてのペースト
+      editor.addEventListener('paste', handlePaste);
+
+      // 起動時にエディタへフォーカスし、可能であれば小窓リサイズを試行
+      window.addEventListener('DOMContentLoaded', () => {
+        editor.focus();
+
+        // すでにポップアップ（openerあり）で開かれている場合は自ウィンドウのサイズ調整を試みる
+        if (window.opener && !window.opener.closed) {
+          try {
+            window.resizeTo(420, 540);
+          } catch (_e) {
+            // ブラウザ制限時は無視
+          }
+        }
+      });
+    })();
+  </script>
+
+</body></html>
